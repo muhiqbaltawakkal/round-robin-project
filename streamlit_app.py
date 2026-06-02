@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 
 st.set_page_config(
     page_title="Seminar Lingkungan Hidup 2026",
@@ -7,7 +8,7 @@ st.set_page_config(
 )
 
 # ==========================
-# SESSION
+# SESSION STATE
 # ==========================
 
 if "counter" not in st.session_state:
@@ -15,6 +16,9 @@ if "counter" not in st.session_state:
 
 if "total" not in st.session_state:
     st.session_state.total = 0
+
+if "history" not in st.session_state:
+    st.session_state.history = []
 
 servers = [
     "SERVER 1",
@@ -31,7 +35,6 @@ st.markdown("""
 
 .block-container{
     max-width:900px;
-    padding-top:1rem;
 }
 
 .hero{
@@ -43,34 +46,21 @@ st.markdown("""
     );
 
     color:white;
-
-    border-radius:25px;
-
     padding:50px 25px;
-
+    border-radius:25px;
     text-align:center;
-
-    box-shadow:
-    0 10px 30px rgba(0,0,0,.15);
-
-    margin-bottom:30px;
-}
-
-.logo{
-    font-size:55px;
-    margin-bottom:10px;
+    margin-bottom:25px;
 }
 
 .hero-title{
-    font-size:clamp(30px,5vw,58px);
+    font-size:clamp(30px,5vw,55px);
     font-weight:800;
     line-height:1.2;
-    margin-bottom:15px;
 }
 
 .hero-subtitle{
-    font-size:clamp(18px,3vw,28px);
-    margin-bottom:20px;
+    font-size:20px;
+    margin-top:15px;
 }
 
 .hero-text{
@@ -81,7 +71,6 @@ st.markdown("""
 }
 
 .server-card{
-
     background:linear-gradient(
         135deg,
         #0f172a,
@@ -89,76 +78,26 @@ st.markdown("""
     );
 
     color:white;
-
     padding:25px;
-
     border-radius:20px;
-
     text-align:center;
-
     margin-top:20px;
 }
 
 .server-name{
-    color:#4ade80;
     font-size:34px;
+    color:#4ade80;
     font-weight:bold;
 }
 
 .total-card{
-
     background:#dcfce7;
-
-    border-radius:15px;
-
     padding:15px;
-
+    border-radius:15px;
     text-align:center;
-
     margin-top:20px;
-
     font-size:22px;
-
     font-weight:bold;
-}
-
-.quote{
-
-    text-align:center;
-
-    font-style:italic;
-
-    color:#166534;
-
-    margin-top:20px;
-}
-
-@media (max-width:768px){
-
-.hero{
-    padding:35px 18px;
-}
-
-.logo{
-    font-size:45px;
-}
-
-.hero-title{
-    font-size:34px;
-}
-
-.hero-subtitle{
-    font-size:18px;
-}
-
-.hero-text{
-    font-size:15px;
-}
-
-.server-name{
-    font-size:28px;
-}
-
 }
 
 </style>
@@ -171,7 +110,7 @@ st.markdown("""
 st.markdown("""
 <div class="hero">
 
-<div class="logo">
+<div style="font-size:50px;">
 🌿
 </div>
 
@@ -188,11 +127,19 @@ Membangun Masa Depan yang Lebih Hijau
 <div class="hero-text">
 Bersama menciptakan perubahan nyata melalui edukasi,
 inovasi, dan kolaborasi untuk menjaga bumi yang lebih
-bersih, sehat, dan berkelanjutan bagi generasi mendatang.
+bersih, sehat, dan berkelanjutan.
 </div>
 
 </div>
 """, unsafe_allow_html=True)
+
+st.success(
+    "✅ Load Balancer Round Robin Aktif"
+)
+
+st.info(
+    "Request akan dibagi secara bergiliran ke SERVER 1, SERVER 2, dan SERVER 3."
+)
 
 # ==========================
 # FORM
@@ -202,28 +149,17 @@ st.subheader("🌱 Form Pendaftaran Peserta")
 
 with st.form("form_pendaftaran"):
 
-    nama = st.text_input(
-        "Nama Lengkap"
-    )
-
-    nim = st.text_input(
-        "NIM"
-    )
-
-    email = st.text_input(
-        "Email"
-    )
-
-    prodi = st.text_input(
-        "Program Studi"
-    )
+    nama = st.text_input("Nama Lengkap")
+    nim = st.text_input("NIM")
+    email = st.text_input("Email")
+    prodi = st.text_input("Program Studi")
 
     submit = st.form_submit_button(
         "DAFTAR SEMINAR"
     )
 
 # ==========================
-# HASIL
+# PROSES ROUND ROBIN
 # ==========================
 
 if submit:
@@ -235,70 +171,101 @@ if submit:
     st.session_state.counter += 1
     st.session_state.total += 1
 
+    st.session_state.history.append(server)
+
     st.success(
         "✅ Pendaftaran Berhasil"
     )
 
-    st.markdown("### 👤 Data Peserta")
+    st.markdown("## 👤 Data Peserta")
 
-    st.write(
-        f"**Nama :** {nama}"
-    )
-
-    st.write(
-        f"**NIM :** {nim}"
-    )
-
-    st.write(
-        f"**Email :** {email}"
-    )
-
-    st.write(
-        f"**Program Studi :** {prodi}"
-    )
-
-    st.write(
-        "**Status :** Terdaftar"
-    )
+    st.write(f"**Nama :** {nama}")
+    st.write(f"**NIM :** {nim}")
+    st.write(f"**Email :** {email}")
+    st.write(f"**Program Studi :** {prodi}")
+    st.write("**Status :** Terdaftar")
 
     st.markdown(
-        f'''
+        f"""
         <div class="server-card">
 
-        <h4>
-        LOAD BALANCER
-        </h4>
+        <h3>LOAD BALANCER</h3>
 
-        <h4>
-        ROUND ROBIN
-        </h4>
+        <h3>ROUND ROBIN</h3>
 
         <div class="server-name">
         {server}
         </div>
 
         </div>
-        ''',
+        """,
         unsafe_allow_html=True
     )
 
     st.markdown(
-        f'''
+        f"""
         <div class="total-card">
-        Total Pendaftar :
-        {st.session_state.total}
+        Total Pendaftar : {st.session_state.total}
         </div>
-        ''',
+        """,
         unsafe_allow_html=True
     )
 
+# ==========================
+# RIWAYAT REQUEST
+# ==========================
+
+if st.session_state.history:
+
+    st.markdown("---")
+
+    st.subheader(
+        "📊 Riwayat Distribusi Request"
+    )
+
+    for i, srv in enumerate(
+        st.session_state.history,
+        start=1
+    ):
+        st.write(
+            f"Request {i} → {srv}"
+        )
+
+# ==========================
+# GRAFIK
+# ==========================
+
+if st.session_state.history:
+
+    data = pd.DataFrame(
+        st.session_state.history,
+        columns=["Server"]
+    )
+
+    st.subheader(
+        "📈 Grafik Distribusi Server"
+    )
+
+    st.bar_chart(
+        data["Server"].value_counts()
+    )
+
+# ==========================
+# QUOTE
+# ==========================
+
 st.markdown("---")
 
-st.markdown("""
-<div class="quote">
+st.markdown(
+"""
+<center>
 
-❝ Bumi bukan warisan dari leluhur,
-melainkan titipan untuk generasi mendatang. ❞
+🌎 <i>
+Bumi bukan warisan dari leluhur,
+melainkan titipan untuk generasi mendatang.
+</i>
 
-</div>
-""", unsafe_allow_html=True)
+</center>
+""",
+unsafe_allow_html=True
+)
