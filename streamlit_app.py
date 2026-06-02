@@ -1,5 +1,8 @@
 import streamlit as st
-import pandas as pd
+
+# ==================================
+# KONFIGURASI HALAMAN
+# ==================================
 
 st.set_page_config(
     page_title="Seminar Lingkungan Hidup 2026",
@@ -7,9 +10,9 @@ st.set_page_config(
     layout="centered"
 )
 
-# ==========================
+# ==================================
 # SESSION STATE
-# ==========================
+# ==================================
 
 if "counter" not in st.session_state:
     st.session_state.counter = 0
@@ -26,9 +29,9 @@ servers = [
     "SERVER 3"
 ]
 
-# ==========================
+# ==================================
 # CSS
-# ==========================
+# ==================================
 
 st.markdown("""
 <style>
@@ -100,12 +103,20 @@ st.markdown("""
     font-weight:bold;
 }
 
+.history-box{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    border:1px solid #e5e7eb;
+    margin-top:15px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# ==========================
+# ==================================
 # HERO
-# ==========================
+# ==================================
 
 st.markdown("""
 <div class="hero">
@@ -133,17 +144,11 @@ bersih, sehat, dan berkelanjutan.
 </div>
 """, unsafe_allow_html=True)
 
-st.success(
-    "✅ Load Balancer Round Robin Aktif"
-)
+st.success("✅ Load Balancer Round Robin Aktif")
 
-st.info(
-    "Request akan dibagi secara bergiliran ke SERVER 1, SERVER 2, dan SERVER 3."
-)
-
-# ==========================
+# ==================================
 # FORM
-# ==========================
+# ==================================
 
 st.subheader("🌱 Form Pendaftaran Peserta")
 
@@ -158,9 +163,9 @@ with st.form("form_pendaftaran"):
         "DAFTAR SEMINAR"
     )
 
-# ==========================
+# ==================================
 # PROSES ROUND ROBIN
-# ==========================
+# ==================================
 
 if submit:
 
@@ -171,7 +176,10 @@ if submit:
     st.session_state.counter += 1
     st.session_state.total += 1
 
-    st.session_state.history.append(server)
+    st.session_state.history.append({
+        "nama": nama,
+        "server": server
+    })
 
     st.success(
         "✅ Pendaftaran Berhasil"
@@ -211,9 +219,9 @@ if submit:
         unsafe_allow_html=True
     )
 
-# ==========================
+# ==================================
 # RIWAYAT REQUEST
-# ==========================
+# ==================================
 
 if st.session_state.history:
 
@@ -223,49 +231,38 @@ if st.session_state.history:
         "📊 Riwayat Distribusi Request"
     )
 
-    for i, srv in enumerate(
+    for i, item in enumerate(
         st.session_state.history,
         start=1
     ):
-        st.write(
-            f"Request {i} → {srv}"
+
+        st.markdown(
+            f"""
+            <div class="history-box">
+            <b>Request {i}</b>
+            → {item['nama']}
+            → <b>{item['server']}</b>
+            </div>
+            """,
+            unsafe_allow_html=True
         )
 
-# ==========================
-# GRAFIK
-# ==========================
-
-if st.session_state.history:
-
-    data = pd.DataFrame(
-        st.session_state.history,
-        columns=["Server"]
-    )
-
-    st.subheader(
-        "📈 Grafik Distribusi Server"
-    )
-
-    st.bar_chart(
-        data["Server"].value_counts()
-    )
-
-# ==========================
+# ==================================
 # QUOTE
-# ==========================
+# ==================================
 
 st.markdown("---")
 
 st.markdown(
 """
-<center>
+<div style='text-align:center;
+font-style:italic;
+color:#166534;'>
 
-🌎 <i>
-Bumi bukan warisan dari leluhur,
+🌎 Bumi bukan warisan dari leluhur,
 melainkan titipan untuk generasi mendatang.
-</i>
 
-</center>
+</div>
 """,
 unsafe_allow_html=True
 )
